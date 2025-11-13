@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yetty Gold Boutique - Luxury Fashion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --beige: #F5F5DC;
+            --black: #000000;
+            --white: #FFFFFF;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--beige);
+            color: var(--black);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        body.dark {
+            background-color: var(--black);
+            color: var(--white);
+        }
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+        }
+        .hero-bg {
+            background-image: url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+        }
+        .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .product-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .product-card img {
+            transition: transform 0.3s ease;
+        }
+        .product-card:hover img {
+            transform: scale(1.1);
+        }
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .fade-in.animate {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: var(--gold);
+            color: var(--black);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        .chatbot-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--gold);
+            color: var(--black);
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+        .chatbot-btn:hover {
+            transform: scale(1.1);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: var(--white);
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 400px;
+            border-radius: 10px;
+        }
+        body.dark .modal-content {
+            background-color: var(--black);
+            color: var(--white);
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: var(--black);
+        }
+        body.dark .close:hover {
+            color: var(--white);
+        }
+        .chat-messages {
+            height: 200px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .message {
+            margin-bottom: 10px;
+        }
+        .user-message {
+            text-align: right;
+        }
+        .bot-message {
+            text-align: left;
+        }
+    </style>
+</head>
+<body class="bg-beige text-black">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md fixed w-full z-10">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-gold">Yetty Gold Boutique</div>
+            <div class="hidden md:flex space-x-6">
+                <a href="#home" class="hover:text-gold transition">Home</a>
+                <a href="#shop" class="hover:text-gold transition">Shop</a>
+                <a href="#new-arrivals" class="hover:text-gold transition">New Arrivals</a>
+                <a href="#about" class="hover:text-gold transition">About</a>
+                <a href="#contact" class="hover:text-gold transition">Contact</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="theme-btn" class="text-2xl" title="Toggle Theme">🌙</button>
+                <button id="translate-btn" class="text-2xl" title="Translate">🌐</button>
+                <div class="relative">
+                    <button id="cart-btn" class="text-2xl">🛒</button>
+                    <span id="cart-count" class="cart-count hidden">0</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg flex items-center justify-center text-center text-white">
+        <div class="bg-black bg-opacity-50 p-8 rounded-lg">
+            <h1 class="text-5xl md:text-6xl font-bold mb-4">Redefine Elegance</h1>
+            <p class="text-xl mb-6">Discover our latest collection of luxury fashion pieces</p>
+            <button class="bg-gold text-black px-6 py-3 rounded-full hover:bg-opacity-80 transition">Shop Now</button>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section id="shop" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-12">Featured Products</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Product 1 -->
+                <div class="product-card bg-beige rounded-lg overflow-hidden shadow-md">
+                    <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Luxury Dress" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Elegant Evening Dress</h3>
+                        <p class="text-gold font-bold mb-4">$1,200</p>
+                        <div class="flex space-x-2">
+                            <button class="bg-gold text-black px-4 py-2 rounded-full hover:bg-opacity-80 transition">Quick View</button>
+                            <button class="bg-black text-white px-4 py-2 rounded-full hover:bg-gray-800 transition add-to-cart" data-product="Elegant Evening Dress" data-price="1200">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 2 -->
+                <div class="product-card bg-beige rounded-lg overflow-hidden shadow-md">
+                    <img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Gold Necklace" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Gold Pendant Necklace</h3>
+                        <p class="text-gold font-bold mb-4">$800</p>
+                        <div class="flex space-x-2">
+                            <button class="bg-gold text-black px-4 py-2 rounded-full hover:bg-opacity-80 transition">Quick View</button>
+                            <button class="bg-black text-white px-4 py-2 rounded-full hover:bg-gray-800 transition add-to-cart" data-product="Gold Pendant Necklace" data-price="800">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 3 -->
+                <div class="product-card bg-beige rounded-lg overflow-hidden shadow-md">
+                    <img src="https://images.unsplash.com/photo-1601762603332-fd61e28b698a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Silk Scarf" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Designer Silk Scarf</h3>
+                        <p class="text-gold font-bold mb-4">$350</p>
+                        <div class="flex space-x-2">
+                            <button class="bg-gold text-black px-4 py-2 rounded-full hover:bg-opacity-80 transition">Quick View</button>
+                            <button class="bg-black text-white px-4 py-2 rounded-full hover:bg-gray-800 transition add-to-cart" data-product="Designer Silk Scarf" data-price="350">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 4 -->
+                <div class="product-card bg-beige rounded-lg overflow-hidden shadow-md">
+                    <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Leather Handbag" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Premium Leather Handbag</h3>
+                        <p class="text-gold font-bold mb-4">$950</p>
+                        <div class="flex space-x-2">
+                            <button class="bg-gold text-black px-4 py-2 rounded-full hover:bg-opacity-80 transition">Quick View</button>
+                            <button class="bg-black text-white px-4 py-2 rounded-full hover:bg-gray-800 transition add-to-cart" data-product="Premium Leather Handbag" data-price="950">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 5 -->
+                <div class="product-card bg-beige rounded-lg overflow-hidden shadow-md">
+                    <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Diamond Earrings" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Diamond Stud Earrings</h3>
+                        <p class="text-gold font-bold mb-4">$2,500</p>
+                        <div class="flex space-x-2">
+                            <button class="bg-gold text-black px-4 py-2 rounded-full hover:bg-opacity-80 transition">Quick View</button>
+                            <button class="bg-black text-white px-4 py-2 rounded-full hover:bg-gray-800 transition add-to-cart" data-product="Diamond Stud Earrings" data-price="2500">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 6 -->
+                <div class="product-card bg-beige rounded-lg overflow-hidden shadow-md">
+                    <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Cashmere Sweater" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Luxury Cashmere Sweater</h3>
+                        <p class="text-gold font-bold mb-4">$650</p>
+                        <div class="flex space-x-2">
+                            <button class="bg-gold text-black px-4 py-2 rounded-full hover:bg-opacity-80 transition">Quick View</button>
+                            <button class="bg-black text-white px-4 py-2 rounded-full hover:bg-gray-800 transition add-to-cart" data-product="Luxury Cashmere Sweater" data-price="650">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- New Arrivals -->
+    <section id="new-arrivals" class="py-16 bg-beige">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-12">New Arrivals</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-4 rounded-lg shadow-md fade-in">
+                    <img src="https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="New Item 1" class="w-full h-48 object-cover mb-4 rounded">
+                    <h3 class="font-semibold">Summer Blouse</h3>
+                    <p class="text-gold">$280</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-md fade-in">
+                    <img src="https://images.unsplash.com/photo-1544441893-675973e31985?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="New Item 2" class="w-full h-48 object-cover mb-4 rounded">
+                    <h3 class="font-semibold">Designer Sunglasses</h3>
+                    <p class="text-gold">$450</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-md fade-in">
+                    <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="New Item 3" class="w-full h-48 object-cover mb-4 rounded">
+                    <h3 class="font-semibold">Leather Boots</h3>
+                    <p class="text-gold">$720</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-md fade-in">
+                    <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="New Item 4" class="w-full h-48 object-cover mb-4 rounded">
+                    <h3 class="font-semibold">Gold Bracelet</h3>
+                    <p class="text-gold">$1,100</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="py-16 bg-black text-white text-center">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold mb-6">Stay in Style</h2>
+            <p class="text-xl mb-8">Subscribe to our newsletter for exclusive offers and new arrivals</p>
+            <form class="max-w-md mx-auto">
+                <div class="flex">
+                    <input type="email" placeholder="Enter your email" class="flex-1 px-4 py-3 rounded-l-full text-black" required>
+                    <button type="submit" class="bg-gold text-black px-6 py-3 rounded-r-full hover:bg-opacity-80 transition">Subscribe</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">Yetty Gold Boutique</h3>
+                    <p>Luxury fashion for the discerning individual</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="hover:text-gold transition">Home</a></li>
+                        <li><a href="#shop" class="hover:text-gold transition">Shop</a></li>
+                        <li><a href="#new-arrivals" class="hover:text-gold transition">New Arrivals</a></li>
+                        <li><a href="#about" class="hover:text-gold transition">About</a></li>
+                        <li><a href="#contact" class="hover:text-gold transition">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Contact Info</h4>
+                    <p>123 Luxury Lane<br>New York, NY 10001</p>
+                    <p>Phone: (555) 123-4567</p>
+                    <p>Email: info@yettygold.com</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Follow Us</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-2xl hover:text-gold transition">📘</a>
+                        <a href="#" class="text-2xl hover:text-gold transition">📷</a>
+                        <a href="#" class="text-2xl hover:text-gold transition">🐦</a>
+                        <a href="#" class="text-2xl hover:text-gold transition">📌</a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t mt-8 pt-8 text-center">
+                <p>&copy; 2023 Yetty Gold Boutique. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- AI Chatbot -->
+    <button id="chatbot-btn" class="chatbot-btn">💬</button>
+
+    <div id="chatbot-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>AI Assistant</h3>
+            <div id="chat-messages" class="chat-messages">
+                <div class="message bot-message">
+                    <p>Hello! How can I help you with Yetty Gold Boutique today?</p>
+                </div>
+            </div>
+            <input type="text" id="chat-input" placeholder="Type your message..." class="w-full p-2 border rounded">
+            <button id="send-btn" class="mt-2 bg-gold text-black px-4 py-2 rounded">Send</button>
+        </div>
+    </div>
+
+    <script>
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Fade in animation on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate');
+                }
+            });
+        });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // Theme toggle
+        const themeBtn = document.getElementById('theme-btn');
+        themeBtn.addEventListener('click', function() {
+            document.body.classList.toggle('dark');
+            themeBtn.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+        });
+
+        // Translate button (placeholder)
+        const translateBtn = document.getElementById('translate-btn');
+        translateBtn.addEventListener('click', function() {
+            alert('Translation feature coming soon!');
+        });
+
+        // Cart functionality
+        let cart = [];
+        const cartCount = document.getElementById('cart-count');
+
+        document.querySelectorAll('.add-to-cart').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const product = this.dataset.product;
+                const price = parseFloat(this.dataset.price);
+                cart.push({ product, price });
+                updateCartCount();
+                alert(`${product} added to cart!`);
+            });
+        });
+
+        function updateCartCount() {
+            cartCount.textContent = cart.length;
+            cartCount.classList.toggle('hidden', cart.length === 0);
+        }
+
+        // Newsletter form
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for subscribing!');
+            this.reset();
+        });
+
+        // Chatbot functionality
+        const chatbotBtn = document.getElementById('chatbot-btn');
+        const chatbotModal = document.getElementById('chatbot-modal');
+        const closeBtn = document.querySelector('.close');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        chatbotBtn.addEventListener('click', function() {
+            chatbotModal.style.display = 'block';
+        });
+
+        closeBtn.addEventListener('click', function() {
+            chatbotModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', function(event) {
+            if (event.target == chatbotModal) {
+                chatbotModal.style.display = 'none';
+            }
+        });
+
+        sendBtn.addEventListener('click', function() {
+            sendMessage();
+        });
+
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (message) {
+                addMessage(message, 'user');
+                chatInput.value = '';
+                setTimeout(() => {
+                    const response = getBotResponse(message);
+                    addMessage(response, 'bot');
+                }, 1000);
+            }
+        }
+
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.innerHTML = `<p>${text}</p>`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getBotResponse(message) {
+            const responses = {
+                'hello': 'Hello! Welcome to Yetty Gold Boutique. How can I assist you today?',
+                'help': 'I can help you with information about our products, sizing, shipping, or any other questions about our luxury fashion items.',
+                'products': 'We offer a wide range of luxury fashion items including dresses, jewelry, handbags, and accessories. Check out our featured products section!',
+                'shipping': 'We offer free shipping on orders over $500. Standard shipping takes 3-5 business days.',
+                'returns': 'We accept returns within 30 days of purchase. Items must be in original condition with tags attached.',
+                'contact': 'You can reach us at info@yettygold.com or call (555) 123-4567.',
+                'default': 'I\'m here to help! Please ask me about our products, shipping, returns, or anything else related to Yetty Gold Boutique.'
+            };
+
+            const lowerMessage = message.toLowerCase();
+            for (const key in responses) {
+                if (lowerMessage.includes(key)) {
+                    return responses[key];
+                }
+            }
+            return responses['default'];
+        }
+    </script>
+</body>
+</html>
